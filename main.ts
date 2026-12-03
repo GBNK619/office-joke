@@ -2,7 +2,7 @@
 // Competition: u-pucuys-one-line-office-joke-laugh-off-6a6d93c1
 // Writes exactly one line to entry.txt inside MAKEFUN_OUTPUT_DIR.
 
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -24,5 +24,13 @@ if (punchline.trim().length === 0) {
 }
 
 mkdirSync(targetDir, { recursive: true });
-writeFileSync(resolve(targetDir, "entry.txt"), punchline, "utf8");
+const entryPath = resolve(targetDir, "entry.txt");
+writeFileSync(entryPath, punchline, "utf8");
+
+// Read-back validation: the file on disk must be byte-identical
+// to the line above, otherwise the entry is not what we wrote.
+const written = readFileSync(entryPath, "utf8");
+if (written !== punchline) {
+  throw new Error("entry.txt does not match the joke exactly");
+}
 console.log(`wrote entry.txt (${size} chars): ${punchline}`);
